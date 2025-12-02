@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Budget - AppBank{% endblock %}
+{% block content %}
+<h2 class="page-title">Budget Planner</h2>
+
+<div class="grid grid-2">
+    <div class="glass-card">
+        <h3 style="margin: 0 0 2rem 0; font-weight: 700; color: var(--text-primary);">Set New Budget</h3>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.amount.label(class="form-label") }}
+                {{ form.amount(class="form-input") }}
+                {% for error in form.amount.errors %}
+                    <div style="color: #e53e3e; font-size: 0.85rem; margin-top: 0.25rem;">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.period.label(class="form-label") }}
+                {{ form.period(class="form-select") }}
+                {% for error in form.period.errors %}
+                    <div style="color: #e53e3e; font-size: 0.85rem; margin-top: 0.25rem;">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.start_date.label(class="form-label") }}
+                {{ form.start_date(class="form-input") }}
+                {% for error in form.start_date.errors %}
+                    <div style="color: #e53e3e; font-size: 0.85rem; margin-top: 0.25rem;">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ form.end_date.label(class="form-label") }}
+                {{ form.end_date(class="form-input") }}
+                {% for error in form.end_date.errors %}
+                    <div style="color: #e53e3e; font-size: 0.85rem; margin-top: 0.25rem;">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Set Budget</button>
+        </form>
+    </div>
+
+    <div class="glass-card">
+        <h3 style="margin: 0 0 2rem 0; font-weight: 700; color: var(--text-primary);">Current Budget</h3>
+        {% if budget %}
+        <div class="stat-card" style="padding: 1rem 0;">
+            <div class="stat-label">Budget Amount</div>
+            <div class="stat-value" style="color: #667eea;">₦{{ '%.2f'|format(budget.amount) }}</div>
+            <div style="color: var(--text-secondary); font-size: 0.9rem; margin: 0.5rem 0;">
+                {{ budget.period|capitalize }} • {{ budget.start_date }} to {{ budget.end_date }}
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-weight: 600; color: var(--text-primary);">Usage</span>
+                <span style="font-weight: 600; color: var(--text-secondary);">{{ percent|round(1) }}%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill {{ 'warning' if percent > 80 else '' }}" 
+                     style="width: {{ [percent, 100]|min }}%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                <span>₦{{ '%.2f'|format(spent) }} spent</span>
+                <span>₦{{ '%.2f'|format(budget.amount - spent) }} remaining</span>
+            </div>
+        </div>
+
+        {% if percent > 100 %}
+            <div class="alert alert-warning" style="margin-top: 1.5rem;">
+                <span>🚨</span>
+                You have exceeded your budget limit! Review your spending.
+            </div>
+        {% elif percent > 80 %}
+            <div class="alert alert-warning" style="margin-top: 1.5rem;">
+                <span>⚠️</span>
+                You are nearing your budget limit!
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('main.delete_budget') }}" style="margin-top: 1.5rem;">
+            <button type="submit" class="btn-outline" style="width: 100%; color: #e53e3e; border-color: #e53e3e;">
+                Delete Budget
+            </button>
+        </form>
+        {% else %}
+        <div style="text-align: center; padding: 3rem 0; color: var(--text-muted);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">💰</div>
+            <div style="font-size: 1.1rem;">No budget set yet</div>
+            <div style="font-size: 0.9rem; margin-top: 0.5rem;">Set your first budget to start tracking!</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="glass-card">
+        <h3 style="margin: 0 0 2rem 0; font-weight: 700; color: var(--text-primary);">All Expenses</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ex in expenses %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ ex.date.strftime('%b %d') }}</td>
+                        <td>
+                            <span style="background: rgba(102, 126, 234, 0.1); color: #667eea; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">
+                                {{ ex.category }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600; color: var(--text-primary);">₦{{ '%.2f'|format(ex.amount) }}</td>
+                        <td style="color: var(--text-secondary);">{{ ex.note }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not expenses %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            No expenses recorded yet.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
