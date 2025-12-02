@@ -69,5 +69,5 @@ MIT License
 
 ## Credits
 
-Created by [Your Name]  
+Created by [Jomiloju]  
 Inspired by Apple’s visual language.
